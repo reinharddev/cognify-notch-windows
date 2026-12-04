@@ -93,6 +93,9 @@
     ['camera', L('Kamera', 'Camera'), L('Kamera cuma nyala selama tab Kamera dibuka.', 'The camera is only on while the Camera tab is open.')],
     ['micTest', L('Tes mic', 'Test mic'), L('Cek mikrofon di halaman Camera & Mic. Tidak ada yang disimpan.', 'Check your microphone on the Camera & Mic page. Nothing is saved.')],
     ['shortcuts', L('Pintasan', 'Shortcuts'), L('Buka app, folder, atau tautan sekali klik.', 'Open apps, folders, or links in one click.')],
+    ['utilities', L('Halaman Tools', 'Tools page'), L('Jaga PC tetap menyala, teks dan QR dari layar, pengambil warna, bisukan mikrofon, bersih-bersih keyboard.', 'Keep awake, text and QR from the screen, color picker, mic mute, and keyboard cleaning.')],
+    ['screenshotShelf', L('Screenshot ke rak', 'Screenshots to the shelf'), L('Screenshot baru di Gambar > Screenshots masuk rak file.', 'New screenshots in Pictures > Screenshots land on the file shelf.')],
+    ['captureAlert', L('Tanda mikrofon & kamera', 'Mic & camera indicator'), L('Notch memberi tahu saat ada app memakai mikrofon atau kamera.', 'Shows when an app is using your microphone or camera.')],
     ['clipboard', L('Riwayat clipboard', 'Clipboard history'), L('Cuma disimpan di PC ini.', 'Stays on this PC.')],
     ['hud', L('Volume & kecerahan', 'Volume & brightness'), L('Perubahannya muncul di notch.', 'See changes right in the notch.')],
     ['charger', L('Baterai & charger', 'Battery & charger'), L('Kabar saat charger dicolok atau dicabut, dan baterai tinggal 20% atau 10%.', 'A heads-up when you plug in or unplug, and at 20% and 10% battery.')],
@@ -595,8 +598,9 @@
     <Group title={L('Belajar', 'Study')} action={L('Matikan semua', 'Turn all off')} onaction={() => allOff(['water', 'todo', 'clockTools', 'calculator'])}>
       {@render tog('water')}{@render tog('todo')}{@render tog('clockTools')}{@render tog('calculator')}
     </Group>
-    <Group title={L('Alat', 'Tools')} action={L('Matikan semua', 'Turn all off')} onaction={() => allOff(['clipboard', 'camera', 'micTest', 'shortcuts'])}>
+    <Group title={L('Alat', 'Tools')} action={L('Matikan semua', 'Turn all off')} onaction={() => allOff(['clipboard', 'camera', 'micTest', 'shortcuts', 'utilities', 'screenshotShelf', 'captureAlert'])}>
       {@render tog('clipboard')}{@render tog('camera')}{@render tog('micTest')}{@render tog('shortcuts')}
+      {@render tog('utilities')}{@render tog('screenshotShelf')}{@render tog('captureAlert')}
     </Group>
      </div>
      <div>

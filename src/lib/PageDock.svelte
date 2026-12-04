@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { House, Music, Timer, AlarmClock, Droplet, ListChecks, NotebookPen, ClipboardList, Inbox, ScanFace, Zap, CloudSun, BookOpen } from '@lucide/svelte';
+  import { House, Music, Timer, AlarmClock, Droplet, ListChecks, NotebookPen, ClipboardList, Inbox, ScanFace, Zap, CloudSun, BookOpen, Wrench } from '@lucide/svelte';
   import { ui } from './ui.svelte';
   import { notch } from './notch.svelte';
   import { L } from './i18n';
@@ -8,7 +8,7 @@
   // beraksen dengan namanya, halaman lain menampilkan nama di atasnya saat disorot. Bar tumbuh ke atas.
   const ICONS: Record<string, typeof House> = {
     home: House, music: Music, timer: Timer, clock: AlarmClock, sky: CloudSun, water: Droplet, todo: ListChecks,
-    notes: NotebookPen, clipboard: ClipboardList, tray: Inbox, mirror: ScanFace, shortcuts: Zap, cognify: BookOpen,
+    notes: NotebookPen, clipboard: ClipboardList, tray: Inbox, mirror: ScanFace, shortcuts: Zap, cognify: BookOpen, tools: Wrench,
   };
   const onSky = $derived(ui.pages[notch.page]?.id === 'sky');
 </script>

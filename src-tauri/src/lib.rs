@@ -9,6 +9,7 @@
 mod link;
 mod skins;
 mod taskdock;
+mod tools;
 mod updater;
 mod winsys;
 
@@ -59,6 +60,7 @@ struct Shared {
     pill: AtomicBool,
     /// Skala panel terbuka dalam persen (pengaturan "Ukuran panel"); 0 = belum diatur, dianggap 100.
     panel_scale: std::sync::atomic::AtomicU32,
+    tools: tools::Tools,
 }
 
 /// Gaya tampilan: "notch" (jendela kecil di tengah atas) atau "pill" (jendela seluas layar, bentuk bebas di dalamnya).
@@ -534,6 +536,7 @@ fn watch_system(app: AppHandle, window: WebviewWindow) {
         winsys::init_thread();
         let (mut level, mut volume, mut power, mut caps, mut layout, mut output) = (0.0f32, None, None, false, None, None);
         let (mut online, mut covered) = (true, false);
+        let (mut awake, mut capture) = (false, (false, false, false));
         let mut brightness = (winsys::BrightnessReader::new(), None::<u8>);
         let start = Instant::now();
         let (mut next_keys, mut next_bright, mut next_slow) = (start, start, start);
@@ -543,6 +546,13 @@ fn watch_system(app: AppHandle, window: WebviewWindow) {
             let playing = app.state::<Shared>().playing.load(Ordering::Relaxed);
             std::thread::sleep(Duration::from_millis(if playing { 100 } else { 250 }));
             let now_t = Instant::now();
+
+            // Jaga tetap menyala harus dipasang dari thread yang hidup terus.
+            let want_awake = app.state::<Shared>().tools.keep_awake.load(Ordering::Relaxed);
+            if want_awake != awake {
+                awake = want_awake;
+                winsys::keep_awake(awake);
+            }
 
             if playing {
                 let now = winsys::peak();
@@ -613,6 +623,16 @@ fn watch_system(app: AppHandle, window: WebviewWindow) {
                         let _ = app.emit("output", o);
                     }
                     output = o;
+                }
+                let used = if app.state::<Shared>().tools.capture_alert.load(Ordering::Relaxed) {
+                    let (mic, camera) = winsys::capture_in_use();
+                    (mic, camera, winsys::mic_muted() == Some(true))
+                } else {
+                    (false, false, false)
+                };
+                if used != capture {
+                    capture = used;
+                    let _ = app.emit("capture", serde_json::json!({ "mic": used.0, "camera": used.1, "muted": used.2 }));
                 }
                 let n = winsys::online();
                 if n != online {
@@ -817,6 +837,14 @@ pub fn run() {
         .manage(taskdock::TaskDock::default())
         .manage(updater::Pending::default())
         .invoke_handler(tauri::generate_handler![
+            tools::tools_options,
+            tools::set_keep_awake,
+            tools::mic_muted,
+            tools::set_mic_muted,
+            tools::snip,
+            tools::cleaning_start,
+            tools::cleaning_lock,
+            tools::cleaning_stop,
             skins::skins_state,
             skins::skins_set_enabled,
             skins::skins_set_option,
@@ -889,6 +917,10 @@ pub fn run() {
             taskdock::taskbar_peek
         ])
         .on_window_event(|window, event| {
+            // Layar bersih-bersih ditutup dengan cara apa pun: keyboard dibuka.
+            if window.label().starts_with("cleaning-") && matches!(event, WindowEvent::Destroyed) {
+                tools::stop_cleaning(window.app_handle());
+            }
             // File yang dijatuhkan ke notch masuk Tray (bukan yang dijatuhkan ke jendela lain).
             if window.label() != "notch" {
                 return;
@@ -955,6 +987,7 @@ pub fn run() {
             watch_media(app.handle().clone());
             watch_clipboard(app.handle().clone());
             watch_downloads(app.handle().clone());
+            tools::watch_screenshots(app.handle().clone());
             watch_cursor(app.handle().clone(), window);
             taskdock::watch(app.handle().clone());
             Ok(())
@@ -965,6 +998,7 @@ pub fn run() {
             // Keluar dengan cara apa pun: taskbar Windows yang kita sembunyikan dikembalikan.
             if let tauri::RunEvent::Exit = event {
                 taskdock::restore(app);
+                tools::restore(app);
             }
         });
 }

@@ -23,6 +23,7 @@ class Features {
   spectrum = $state(true); camera = $state(true); micTest = $state(true); shortcuts = $state(true); hud = $state(true); hotkey = $state(true);
   water = $state(true); todo = $state(true); clockTools = $state(true); calculator = $state(true); lyricsWing = $state(true);
   companion = $state(true); // mata saat notch diam
+  utilities = $state(true); screenshotShelf = $state(false); captureAlert = $state(true); // halaman Tools
   updates = $state(true);
   autoInstall = $state(true);
   constructor() {
@@ -36,9 +37,13 @@ class Features {
   persist() {
     save('features', { media: this.media, lyrics: this.lyrics, clipboard: this.clipboard, unlimitedClipboard: this.unlimitedClipboard, clipboardLimit: this.clipboardLimit, weather: this.weather, charger: this.charger,
       devices: this.devices, downloads: this.downloads, keys: this.keys, network: this.network, hideFullscreen: this.hideFullscreen, spectrum: this.spectrum, camera: this.camera, micTest: this.micTest, shortcuts: this.shortcuts, hud: this.hud, hotkey: this.hotkey,
-      water: this.water, todo: this.todo, clockTools: this.clockTools, calculator: this.calculator, lyricsWing: this.lyricsWing, companion: this.companion, updates: this.updates, autoInstall: this.autoInstall });
+      water: this.water, todo: this.todo, clockTools: this.clockTools, calculator: this.calculator, lyricsWing: this.lyricsWing, companion: this.companion, utilities: this.utilities, screenshotShelf: this.screenshotShelf, captureAlert: this.captureAlert, updates: this.updates, autoInstall: this.autoInstall });
     void cmd('set_clipboard_watch', { on: this.clipboard });
     void cmd('set_hide_fullscreen', { on: this.hideFullscreen });
+    this.applyTools();
+  }
+  applyTools() {
+    void cmd('tools_options', { captureAlert: this.captureAlert, screenshotShelf: this.screenshotShelf });
   }
 }
 export const features = new Features();
@@ -150,6 +155,7 @@ class Device {
     on<string>('download', (name) => { if (features.downloads) news.device(L('Unduhan selesai', 'Download complete'), name, 'circle-check', TINT.green); });
     void cmd('set_clipboard_watch', { on: features.clipboard });
     void cmd('set_hide_fullscreen', { on: features.hideFullscreen });
+    features.applyTools();
   }
 }
 export const device = new Device();

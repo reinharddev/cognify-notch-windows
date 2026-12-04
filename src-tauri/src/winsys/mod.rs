@@ -12,6 +12,11 @@ mod imp;
 
 pub use imp::*;
 
+#[cfg(windows)]
+mod tools;
+#[cfg(windows)]
+pub use tools::*;
+
 mod dock;
 pub use dock::*;
 

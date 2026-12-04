@@ -8,6 +8,7 @@ import { load, save } from './store.svelte';
 import { device, features } from './system.svelte';
 import { pomodoro, clockTools } from './state.svelte';
 import { agenda } from './agenda.svelte';
+import { tools } from './tools.svelte';
 import { clock } from './store.svelte';
 import { relativeShort } from './relative';
 import { anchors, hideOffset, hotZone, pillCenter, pillLimits, place, type AnchorX, type AnchorY, type Edge } from './geometry';
@@ -15,7 +16,7 @@ import { EDGE_MARGIN, snapCenter } from './ui.svelte';
 
 // Ukuran tiap bentuk (piksel CSS). Jendela Tauri lebarnya 720 dan tingginya 300.
 export const WINDOW = { w: 720, h: 300 };
-export interface LiveItem { icon: 'download' | 'brain' | 'coffee' | 'hourglass' | 'bell' | 'stopwatch'; tint: string; title?: string; text: string; laps?: number; paused?: boolean }
+export interface LiveItem { icon: 'download' | 'brain' | 'coffee' | 'hourglass' | 'bell' | 'stopwatch' | 'mic' | 'muted' | 'camera' | 'awake'; tint: string; title?: string; text: string; laps?: number; paused?: boolean }
 
 export const SIZES = {
   idle: { w: 190, h: 36, r: 12 },
@@ -133,6 +134,11 @@ class Notch {
    */
   get lives(): LiveItem[] {
     const out: LiveItem[] = [];
+    const { mic, camera, muted } = tools.capture;
+    // Cermin kamera dan tes mikrofon milik notch sendiri tidak dihitung.
+    if (features.captureAlert && !(this.open && ui.pages[this.page]?.id === 'mirror') && (mic || camera || muted)) {
+      out.push(muted ? { icon: 'muted', tint: '#ff9f0a', text: 'Muted' } : camera ? { icon: 'camera', tint: '#30d158', text: 'Camera on' } : { icon: 'mic', tint: '#ff9f0a', text: 'Mic on' });
+    }
     if (features.downloads && device.download) {
       const n = device.download.bytes;
       const text = n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${Math.round(n / 1e6)} MB` : n >= 1e3 ? `${Math.round(n / 1e3)} KB` : '…';
@@ -143,6 +149,7 @@ class Notch {
     if (features.clockTools && clockTools.elapsed > 0) out.push({ icon: 'stopwatch', tint: '#ff9f0a', text: clock(clockTools.elapsed), laps: clockTools.laps.length, paused: !clockTools.running });
     const next = agenda.events.find((e) => !e.allDay && e.start > ticker.now && e.start - ticker.now <= 3600_000);
     if (next) out.push({ icon: 'bell', tint: '#ff9f0a', text: relativeShort(next.start, ticker.now) });
+    if (tools.awake !== null) out.push({ icon: 'awake', tint: '#ffd60a', text: tools.awake ? clock(Math.max(0, tools.awake - ticker.now) / 1000) : 'Awake' });
     return out;
   }
 

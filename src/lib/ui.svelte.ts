@@ -194,6 +194,7 @@ class Ui {
       switch (id) {
         case 'mirror': return features.camera || features.micTest;
         case 'shortcuts': return features.shortcuts;
+        case 'tools': return features.utilities;
         case 'clipboard': return features.clipboard;
         case 'music': return features.media;
         case 'water': return features.water;

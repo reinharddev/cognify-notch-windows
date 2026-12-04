@@ -36,3 +36,11 @@ impl BrightnessReader {
     pub fn new() -> Self { Self }
     pub fn read(&mut self) -> Option<u8> { None }
 }
+pub fn keep_awake(_on: bool) {}
+pub fn mic_muted() -> Option<bool> { None }
+pub fn set_mic_muted(_muted: bool) -> Result<(), String> { Err("Microphone mute is only available on Windows".into()) }
+pub fn capture_in_use() -> (bool, bool) { (false, false) }
+pub fn wait_for_snip(_open: impl FnOnce()) -> Option<(usize, usize, Vec<u8>)> { None }
+pub fn recognize_text(_width: usize, _height: usize, _rgba: &[u8]) -> Result<String, String> { Err("Text recognition is only available on Windows".into()) }
+pub fn lock_keyboard() -> bool { false }
+pub fn unlock_keyboard() {}

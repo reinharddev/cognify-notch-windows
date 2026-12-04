@@ -4,8 +4,8 @@
   import { onMount } from 'svelte';
   import { cubicOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
-  import { Bell, Brain, Coffee, Download, Hourglass, Leaf, Timer , Settings } from '@lucide/svelte';
-  const LIVE_ICONS = { download: Download, brain: Brain, coffee: Coffee, hourglass: Hourglass, bell: Bell, stopwatch: Timer } as const;
+  import { Bell, Brain, Coffee, Download, Hourglass, Leaf, Mic, MicOff, Sun, Timer, Video, Settings } from '@lucide/svelte';
+  const LIVE_ICONS = { download: Download, brain: Brain, coffee: Coffee, hourglass: Hourglass, bell: Bell, stopwatch: Timer, mic: Mic, muted: MicOff, camera: Video, awake: Sun } as const;
   import { cmd, cmdTry, emitPrefs, inTauri, on, onPrefs, openSettings } from './lib/bridge';
   import { ui } from './lib/ui.svelte';
   import { L } from './lib/i18n';
@@ -29,6 +29,7 @@
   import Mirror from './lib/pages/Mirror.svelte';
   import Shortcuts from './lib/pages/Shortcuts.svelte';
   import Cognify from './lib/pages/Cognify.svelte';
+  import Tools from './lib/pages/Tools.svelte';
   import { hub } from './lib/hub.svelte';
   import Equalizer from './lib/Equalizer.svelte';
   import NoticeCard from './lib/NoticeCard.svelte';
@@ -59,7 +60,7 @@
   // Timer cepat di dock selesai: kartu di notch (bunyinya sudah dimainkan oleh dock).
   on<number>('dock-timer-done', (minutes) => news.device(L('Timer selesai', 'Timer done'), L(`${minutes} menit sudah habis`, `${minutes} minutes are up`), 'timer', TINT.accent));
   onPrefs((scope) => {
-    if (scope === 'features') { features.reload(); weather.reload(); syncEyes(); hotkey.apply(); }
+    if (scope === 'features') { features.reload(); features.applyTools(); weather.reload(); syncEyes(); hotkey.apply(); }
     else if (scope === 'weather') weather.reload();
     else if (scope === 'agenda') agenda.reload();
     else if (scope === 'hotkey') hotkey.reload();
@@ -264,6 +265,7 @@
               {:else if page.id === 'tray'}<Tray />
               {:else if page.id === 'mirror'}<Mirror />
               {:else if page.id === 'shortcuts'}<Shortcuts />
+              {:else if page.id === 'tools'}<Tools />
               {:else if page.id === 'cognify'}<Cognify />{/if}
             </div>
           {/key}

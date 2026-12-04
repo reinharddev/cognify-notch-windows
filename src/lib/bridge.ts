@@ -7,10 +7,10 @@ import { applyChanges, takeChanges } from './store.svelte';
 export const inTauri = '__TAURI_INTERNALS__' in window;
 
 /** Jendela yang menjalankan kode ini: 'notch' (jendela utama), 'settings', atau 'taskdock' (dock). Di browser: ?w=settings atau ?w=taskdock. */
-export type WindowKind = 'notch' | 'settings' | 'taskdock';
+export type WindowKind = 'notch' | 'settings' | 'taskdock' | 'cleaning';
 export const windowKind: WindowKind = (() => {
   const raw = (window as unknown as { __CN_WINDOW__?: string }).__CN_WINDOW__ ?? new URLSearchParams(location.search).get('w');
-  return raw === 'settings' || raw === 'taskdock' ? raw : 'notch';
+  return raw === 'settings' || raw === 'taskdock' || raw === 'cleaning' ? raw : 'notch';
 })();
 
 /** Jendela Pengaturan terpisah. Di browser biasa dibuka sebagai tab baru. */
