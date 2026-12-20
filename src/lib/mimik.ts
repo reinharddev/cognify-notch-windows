@@ -19,13 +19,23 @@ export interface MimikStyle {
   glow: boolean;
   scan: boolean;
   hue: boolean;
+  /** Dekorasi Natal (topi, lampu, salju): "auto" (sepanjang Desember), "on", "off". Juga berlaku untuk kepala di notch. */
+  xmas: string;
 }
 
 export const defaultMimik = (): MimikStyle => ({
   preset: 'default', skin: '#000000', ink: '#e9ebec', ring: '#34363a', type: 'round',
   mouth: false, pupils: false, follow: true, blink: true, wander: true, mood: 'auto',
-  gloss: false, rim: false, glow: false, scan: false, hue: false,
+  gloss: false, rim: false, glow: false, scan: false, hue: false, xmas: 'auto',
 });
+
+export const XMAS_MODES = ['auto', 'on', 'off'];
+/** Apakah dekorasi Natal menyala: "auto" menurut tanggal lokal (sepanjang Desember), tanpa jaringan. */
+export function xmasActive(mode: string | undefined, now = new Date()): boolean {
+  if (mode === 'on') return true;
+  if (mode === 'off') return false;
+  return now.getMonth() === 11;
+}
 
 /** Gaya yang disimpan pengguna dengan nama sendiri. */
 export interface MimikPreset { id: string; name: string; style: MimikStyle }

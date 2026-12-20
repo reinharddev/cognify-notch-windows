@@ -3,8 +3,10 @@
   import { Spring, springEase } from './lib/spring';
   import { onMount } from 'svelte';
   import { cubicOut } from 'svelte/easing';
-  import { fly } from 'svelte/transition';
-  import { Bell, Brain, Coffee, Download, Hourglass, Leaf, Mic, MicOff, Sun, Timer, Video, Settings } from '@lucide/svelte';
+  import { fade, fly } from 'svelte/transition';
+  import { skins } from './lib/skins.svelte';
+  import { xmasActive } from './lib/mimik';
+  import { AlertCircle, Bell, Brain, Check, X, Coffee, Download, Hourglass, Leaf, Mic, MicOff, Sun, Timer, Video, Settings } from '@lucide/svelte';
   const LIVE_ICONS = { download: Download, brain: Brain, coffee: Coffee, hourglass: Hourglass, bell: Bell, stopwatch: Timer, mic: Mic, muted: MicOff, camera: Video, awake: Sun } as const;
   import { cmd, cmdTry, emitPrefs, inTauri, on, onPrefs, openSettings } from './lib/bridge';
   import { ui } from './lib/ui.svelte';
@@ -79,6 +81,8 @@
     return i >= 0 ? ls.lines[i].text : '';
   });
   // Lirik di bawah: sayap hanya sampul dan equalizer.
+  // Paket Natal: kapsul berubah jadi kayu bersalju berlampu, lirik jadi permen tongkat (sama dengan Mac).
+  const xmas = $derived(xmasActive(skins.mimik.xmas));
   const wingLabel = $derived(notch.lyricRow ? '' : wingLine || device.media?.title || '');
   let wingView = $state<HTMLSpanElement>();
   let wingText = $state<HTMLSpanElement>();
@@ -206,7 +210,8 @@
   onpointerenter={() => { if (!inTauri) notch.enter(); }}
   onpointerleave={() => { if (!inTauri) notch.leave(); }}
 >
-  <div class="shell" class:open={notch.open} class:pillmode={notch.pill} class:ax-left={notch.geo.ax === 'left'} class:ax-right={notch.geo.ax === 'right'} bind:this={shellEl}>
+  <div class="shell" class:open={notch.open} class:pillmode={notch.pill} class:xmas={notch.pill && xmas} class:ax-left={notch.geo.ax === 'left'} class:ax-right={notch.geo.ax === 'right'} bind:this={shellEl}>
+    {#if notch.pill && xmas}<span class="xlights" aria-hidden="true"></span><span class="xsnow" aria-hidden="true"></span>{/if}
     {#if ui.bgCss && (notch.open || notch.pill || ui.idleThemed)}
       <div class="bglayer" aria-hidden="true" style:background={ui.bgCss.background} style:filter={ui.bgCss.image && ui.bgBlur > 0 ? `blur(${ui.bgBlur * 16}px)` : undefined} style:inset={ui.bgCss.image && ui.bgBlur > 0 ? '-24px' : '0'}></div>
       <div class="bgdim" aria-hidden="true" style:opacity={ui.bgMode === 'color' ? 0 : ui.bgDim}></div>
@@ -273,6 +278,17 @@
 
         <PageDock />
         {/if}
+        {#if news.pill}
+          {@const pl = news.pill}
+          {#key pl.id}
+            <div class="pill" class:bad={!pl.ok} role="status" in:fly={{ y: 8, duration: 200 }} out:fade={{ duration: 150 }}>
+              <span class="pi">{#if pl.ok}<Check size={12} strokeWidth={3} />{:else}<AlertCircle size={12} strokeWidth={3} />{/if}</span>
+              <span class="pt">{pl.text}</span>
+              {#if pl.file}<button class="ps" onclick={() => { void cmd('reveal', { path: pl.file }); news.pill = null; }}>{L('Show', 'Show')}</button>{/if}
+              <button class="px" aria-label={L('Tutup', 'Dismiss')} onclick={() => (news.pill = null)}><X size={11} /></button>
+            </div>
+          {/key}
+        {/if}
 
       </div>
     {:else if notch.headMode}
@@ -328,7 +344,7 @@
   {#if notch.headMode && !notch.autoHidden}<FaceExtras line={wingLine} />{/if}
   {#if notch.lyricRow && !notch.autoHidden}
     <!-- Gaya Notch: baris kedua di dalam bentuk. Kapsul: kapsul kecil terpisah di bawahnya. -->
-    <div class="lyricrow" class:chip={notch.pill} class:gone={notch.lyricHidden} style:left="{notch.pos.x + notch.pos.w / 2}px" style:top="{notch.lyricAbove ? notch.pos.y - LYRIC_ROW.h - 2 : notch.pos.y + notch.closed.media.h + (notch.pill ? 6 : 0)}px"
+    <div class="lyricrow" class:chip={notch.pill} class:candy={notch.pill && xmas} class:gone={notch.lyricHidden} style:left="{notch.pos.x + notch.pos.w / 2}px" style:top="{notch.lyricAbove ? notch.pos.y - LYRIC_ROW.h - 2 : notch.pos.y + notch.closed.media.h + (notch.pill ? 6 : 0)}px"
       style:max-width="{notch.pill ? 232 : Math.max(notch.pos.w - 24, 0)}px">{wingLine || '♪'}</div>
   {/if}
 </main>
@@ -362,6 +378,14 @@
   .lyricrow { position: absolute; z-index: 2; transform: translateX(-50%); box-sizing: border-box; height: 26px; padding: 0 12px; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; font-size: 12px; font-weight: 600; pointer-events: none; transition: opacity .2s; }
   .lyricrow.chip { height: 22px; line-height: 22px; border-radius: 99px; background: rgba(0, 0, 0, .9); }
   .lyricrow.gone { opacity: 0; }
+  /* Natal: pil lirik jadi permen tongkat; teks putih bertepi merah tua supaya tetap terbaca di atas garis. */
+  .lyricrow.candy { background: repeating-linear-gradient(-45deg, #d62839 0 7px, #fff 7px 14px); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .9), 0 1px 4px rgba(0, 0, 0, .35); color: #fff; text-shadow: 0 0 2px #6b0a16, 0 0 2px #6b0a16, 0 1px 2px #6b0a16; }
+  /* Natal: kapsul kayu, salju menumpuk di atas, lampu di pinggir (di luar area isi supaya tidak menutupi). */
+  .shell.xmas { background: linear-gradient(180deg, #7a4a28, #5a3519 55%, #3f240f); box-shadow: inset 0 0 0 1px rgba(255, 220, 170, .18); }
+  .xlights { position: absolute; inset: 1px; z-index: 3; border-radius: inherit; border: 3px dotted #ff4d5a; pointer-events: none; animation: xlights 2.4s steps(1) infinite; filter: drop-shadow(0 0 2px currentColor); }
+  @keyframes xlights { 0% { border-color: #ff4d5a; } 25% { border-color: #ffd23f; } 50% { border-color: #3ddc84; } 75% { border-color: #4dabff; } }
+  .xsnow { position: absolute; left: 12%; right: 12%; top: 0; height: 7px; z-index: 3; pointer-events: none; border-radius: 0 0 99px 99px; background: radial-gradient(circle at 12% 0, #fff 0 4px, transparent 4.5px), radial-gradient(circle at 38% 0, #fff 0 5px, transparent 5.5px), radial-gradient(circle at 63% 0, #fff 0 4px, transparent 4.5px), radial-gradient(circle at 88% 0, #fff 0 5px, transparent 5.5px), linear-gradient(#fff, #fff) top / 100% 3px no-repeat; }
+  @media (prefers-reduced-motion: reduce) { .xlights { animation: none; } }
   .vsep { width: 1px; height: 12px; background: rgba(255, 255, 255, .16); flex: none; }
   .dlb { font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .75); flex: none; }
   .song { flex: 1; min-width: 0; padding-inline: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; color: rgba(255, 255, 255, .85); }
@@ -393,6 +417,13 @@
   .btxt small { font-size: 11.5px; color: rgba(255, 255, 255, .6); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .bact { border: 0; border-radius: 99px; padding: 7px 14px; font-size: 12px; font-weight: 600; color: #fff; background: color-mix(in srgb, var(--accent) 90%, transparent); cursor: pointer; flex: none; transition: transform .12s; }
   .bact:active { transform: scale(.95); }
+  .pill { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); max-width: calc(100% - 24px); display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 8px; border-radius: 99px; color: #fff; font-size: 11.5px; font-weight: 600; background: rgba(40, 40, 44, .96); box-shadow: 0 4px 14px rgba(0, 0, 0, .4), inset 0 1px rgba(255, 255, 255, .08); z-index: 5; }
+  .pi { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; background: #30d158; }
+  .pill.bad .pi { background: #ff9f0a; }
+  .pt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ps, .px { border: 0; cursor: pointer; color: #fff; border-radius: 99px; font: inherit; }
+  .ps { padding: 3px 10px; font-size: 11px; background: color-mix(in srgb, var(--accent) 90%, transparent); }
+  .px { width: 18px; height: 18px; display: grid; place-items: center; background: rgba(255, 255, 255, .1); }
   .pg { position: absolute; left: 12px; right: 12px; top: 0; bottom: 0; }
   /* Musik: glow sampul boleh melewati tepi area konten (dipotong bentuk notch), supaya tidak ada sisi persegi yang tajam. */
   .page.bleed { overflow: visible; }

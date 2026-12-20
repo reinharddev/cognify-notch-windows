@@ -44,3 +44,5 @@ pub fn wait_for_snip(_open: impl FnOnce()) -> Option<(usize, usize, Vec<u8>)> { 
 pub fn recognize_text(_width: usize, _height: usize, _rgba: &[u8]) -> Result<String, String> { Err("Text recognition is only available on Windows".into()) }
 pub fn lock_keyboard() -> bool { false }
 pub fn unlock_keyboard() {}
+pub fn decode_image(_path: &str) -> Result<(u32, u32, Vec<u8>), String> { Err("HEIC photos can only be read on Windows".into()) }
+pub fn pdf_pages(_path: &str, _max: usize) -> Result<Vec<(usize, usize, Vec<u8>)>, String> { Err("Scanned PDFs can only be read on Windows".into()) }

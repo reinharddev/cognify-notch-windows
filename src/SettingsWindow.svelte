@@ -8,6 +8,7 @@
   import { agenda } from './lib/agenda.svelte';
   import { hotkey, HOTKEYS } from './lib/hotkey.svelte';
   import { L } from './lib/i18n';
+  import { skins } from './lib/skins.svelte';
   import { checkUpdate, initUpdate, installNow, update } from './lib/update.svelte';
   import { weather } from './lib/weather.svelte';
   import { dock, ICON_MIN, ICON_MAX, MARGIN_MAX, MAX_LINKS, MAX_PRESETS } from './lib/dock.svelte';
@@ -408,6 +409,10 @@
         <Select value={presetId} onchange={(v) => { const p = THEME_PRESETS.find((x) => x.id === v); if (p) applyPreset(p); }} label={L('Paket tema', 'Theme pack')}
           options={[{ value: '', label: L('Pilih paket', 'Choose a pack') }, ...THEME_PRESETS.map((p) => ({ value: p.id, label: p.name() }))]} />
       </Setting>
+      <Setting title={L('Paket Natal', 'Christmas pack')} desc={L('Topi Santa di kepala notch, Skin Mimik jadi manusia salju. Pilih Mati untuk kembali ke tema biasa.', 'Santa hat on the notch head and a snowman Skin Mimik. Choose Off to go back to your normal theme.')}>
+        <Select value={skins.mimik.xmas ?? 'auto'} onchange={(v) => skins.patch({ xmas: v })} label={L('Paket Natal', 'Christmas pack')}
+          options={[{ value: 'auto', label: L('Otomatis (sepanjang Desember)', 'Auto (all December)') }, { value: 'on', label: L('Selalu nyala', 'Always on') }, { value: 'off', label: L('Mati', 'Off') }]} />
+      </Setting>
     </Group>
 
     <Group title={L('Latar panel', 'Panel background')} hint={ui.idleThemed
@@ -519,6 +524,9 @@
       </Setting>
       <Setting title={L('Jeda sebelum menutup', 'Delay before closing')}>
         <div class="slider"><input type="range" min="100" max="1500" step="50" bind:value={ui.closeDelay} oninput={setUi} aria-label={L('Jeda sebelum menutup', 'Delay before closing')} /><span class="val">{ui.closeDelay} ms</span></div>
+      </Setting>
+      <Setting title={L('Pesan konfirmasi tampil', 'Confirmation messages stay')} desc={L('Lamanya pesan singkat seperti "Text copied" tampil.', 'How long short messages like "Text copied" stay on screen.')}>
+        <div class="slider"><input type="range" min="1" max="6" step="0.5" bind:value={ui.noticeSeconds} oninput={setUi} aria-label={L('Pesan konfirmasi tampil', 'Confirmation messages stay')} /><span class="val">{ui.noticeSeconds.toFixed(1)} s</span></div>
       </Setting>
       <Setting toggle title={L('Sembunyikan otomatis di tepi layar', 'Auto-hide at the screen edge')}
         desc={L('Notch ngumpet kalau tidak dipakai, lalu muncul lagi saat kursor menyentuh tepi layar di dekatnya. Pengingat tetap muncul sendiri.', 'The notch tucks away when idle and slides back when your cursor touches the edge near it. Reminders still pop up on their own.')}

@@ -7,7 +7,7 @@
   import Segmented from './Segmented.svelte';
   import { L } from '../i18n';
   import { skins, defaultLyrics } from '../skins.svelte';
-  import { MOODS, PRESETS, REACTIONS, SHAPES, defaultMimik, mimikConfig, randomPalette } from '../mimik';
+  import { MOODS, PRESETS, REACTIONS, SHAPES, XMAS_MODES, defaultMimik, mimikConfig, randomPalette } from '../mimik';
 
   // Pengaturan > Skin: sama dengan SkinsPane dan MimikPlayground di Mac (Skins.swift, SkinPlayground.swift): daftar skin,
   // playground wajah Mimik (preset, warna, bentuk, opsi, suasana, efek, reaksi, gaya tersimpan), Atur posisi, dan tampilan.
@@ -93,6 +93,12 @@
       <div class="chips">
         {#each effects as e}<button class="chip" class:on={style[e.key]} onclick={() => skins.patch({ [e.key]: !style[e.key] })}>{L(e.id, e.en)}</button>{/each}
       </div>
+
+      <div class="cap">{L('Dekorasi Natal', 'Holiday decorations')}</div>
+      <div class="chips">
+        {#each XMAS_MODES as m}<button class="chip" class:on={(style.xmas ?? 'auto') === m} onclick={() => skins.patch({ xmas: m })}>{m === 'auto' ? L('Otomatis', 'Auto') : m === 'on' ? L('Nyala', 'On') : L('Mati', 'Off')}</button>{/each}
+      </div>
+      <div class="note">{L('Skin Mimik jadi manusia salju; kepala di notch memakai topi Santa. Otomatis menyala sepanjang Desember.', 'Skin Mimik becomes a snowman; the notch head wears a Santa hat. Auto is on all December.')}</div>
 
       <div class="cap">{L('Coba reaksi', 'Try a reaction')}</div>
       <div class="chips">

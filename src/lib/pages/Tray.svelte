@@ -1,9 +1,15 @@
 <script lang="ts">
   import { cmd } from '../bridge';
-  import { ExternalLink, File as FileIcon, FolderOpen, Image as ImageIcon, X } from '@lucide/svelte';
-  import { tray } from '../shelf.svelte';
+  import { ExternalLink, File as FileIcon, FileText, FolderOpen, Image as ImageIcon, Images, Layers, Minimize2, X } from '@lucide/svelte';
+  import { actionsFor, tray, type FileAction } from '../shelf.svelte';
   import { inTauri, pickFiles } from '../bridge';
   import { L } from '../i18n';
+  const ACTIONS: Record<FileAction, { icon: typeof X; label: () => string }> = {
+    compress: { icon: Minimize2, label: () => L('Compress image', 'Compress image') },
+    jpg: { icon: Images, label: () => L('Convert to JPG', 'Convert to JPG') },
+    merge: { icon: Layers, label: () => L('Merge PDFs', 'Merge PDFs') },
+    text: { icon: FileText, label: () => L('Copy text', 'Copy text') },
+  };
   const paste = async () => tray.add((await cmd<string[]>('clip_files')) ?? []);
 </script>
 
@@ -21,6 +27,14 @@
         <div class="file">
           {#if /\.(png|jpe?g|gif|webp|bmp|svg|heic)$/i.test(i.name)}<ImageIcon size={34} strokeWidth={1.3} />{:else}<FileIcon size={34} strokeWidth={1.3} />{/if}
           <span class="one">{i.name}</span>
+          {#if actionsFor(i.name, tray.pdfCount).length}
+            <div class="quick">
+              {#each actionsFor(i.name, tray.pdfCount) as a}
+                {@const A = ACTIONS[a]}
+                <button class="icon" disabled={tray.busy} aria-label={A.label()} title={A.label()} onclick={() => tray.run(a, i)}><A.icon size={12} /></button>
+              {/each}
+            </div>
+          {/if}
           <div class="acts">
             <button class="icon" aria-label={L('Buka', 'Open')} title={L('Buka', 'Open')} onclick={() => tray.open(i)}><ExternalLink size={12} /></button>
             <button class="icon" aria-label={L('Tampilkan di folder', 'Show in folder')} title={L('Tampilkan di folder', 'Show in folder')} onclick={() => tray.reveal(i)}><FolderOpen size={12} /></button>
@@ -38,5 +52,7 @@
   .file { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 108px; padding: 0 8px; border-radius: 20px; background: var(--card); box-shadow: inset 0 1px rgba(255, 255, 255, .08); font-size: 11px; font-weight: 600; }
   .file .one { max-width: 100%; }
   .acts { position: absolute; top: 6px; right: 8px; display: flex; gap: 2px; opacity: 0; }
+  .quick { position: absolute; bottom: 6px; display: flex; gap: 2px; opacity: 0; }
+  .file:hover .quick, .file:focus-within .quick { opacity: 1; }
   .file:hover .acts, .file:focus-within .acts { opacity: 1; }
 </style>

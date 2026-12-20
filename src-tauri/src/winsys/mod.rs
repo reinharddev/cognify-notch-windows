@@ -17,6 +17,11 @@ mod tools;
 #[cfg(windows)]
 pub use tools::*;
 
+#[cfg(windows)]
+mod files;
+#[cfg(windows)]
+pub use files::*;
+
 mod dock;
 pub use dock::*;
 

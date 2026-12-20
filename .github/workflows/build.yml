@@ -1,18 +1,28 @@
-# Membangun installer Windows (Velopack) di server GitHub. Berjalan manual (Actions > Run workflow)
-# atau saat tag v* didorong. Hasilnya diunggah sebagai artifact; rilis ke Releases dilakukan
-# secara manual (isinya: Setup.exe, paket penuh atau selisih, dan releases.win.json).
+# Membangun installer Windows Cognify Notch (Velopack) dari kode di repo privat ini, lalu mengirim hasilnya ke
+# RILIS di repo publik `reinharddev/cognify-notch-windows` (repo publik hanya berisi rilis; kodenya tertutup).
+# Berjalan manual (Actions > Run workflow). `tag` kosong atau `publish: false` hanya membangun dan mengunggah
+# artifact (uji). Prasyarat sekali: secret `RELEASE_TOKEN` di repo ini (token fine-grained dengan izin
+# Contents: read and write pada repo publik `cognify-notch-windows`).
 name: Build Windows
 
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
+    inputs:
+      tag:
+        description: Tag rilis di repo publik (mis. v0.6.0), sama dengan versi di package.json
+        required: true
+      publish:
+        description: Kirim ke rilis publik (matikan untuk uji build saja)
+        type: boolean
+        default: true
 
 jobs:
   windows:
     runs-on: windows-latest
     permissions:
       contents: read
+    env:
+      PUBLIC_REPO: reinharddev/cognify-notch-windows
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,9 +47,10 @@ jobs:
           New-Item -ItemType Directory -Force pack | Out-Null
           Copy-Item src-tauri/target/release/cognify-notch.exe pack/
       - name: Unduh rilis sebelumnya (untuk paket selisih)
+        if: ${{ inputs.publish }}
         shell: pwsh
         continue-on-error: true
-        run: vpk download github --repoUrl "https://github.com/${{ github.repository }}" --token "${{ secrets.GITHUB_TOKEN }}"
+        run: vpk download github --repoUrl "https://github.com/$env:PUBLIC_REPO" --token "${{ secrets.RELEASE_TOKEN }}"
       - name: Bangun installer
         shell: pwsh
         run: |
@@ -52,3 +63,15 @@ jobs:
           name: cognify-notch-windows
           path: Releases/*
           if-no-files-found: error
+      - name: Lampirkan ke rilis publik
+        if: ${{ inputs.publish }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "Secret RELEASE_TOKEN belum diisi."; exit 1; fi
+          if ! gh release view "$TAG" --repo "$PUBLIC_REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$PUBLIC_REPO" --title "Cognify Notch $TAG" --notes "Installer Windows. / Windows installer."
+          fi
+          gh release upload "$TAG" Releases/* --repo "$PUBLIC_REPO" --clobber

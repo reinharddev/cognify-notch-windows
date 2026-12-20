@@ -2,6 +2,7 @@ import { L } from './i18n';
 import type { IconName } from './icons';
 import { TINT } from './icons';
 import { cmd } from './bridge';
+import { ui } from './ui.svelte';
 
 // Kabar singkat di notch, sama dengan versi Mac: kartu (ikon, judul, keterangan, nilai) untuk charger, perangkat,
 // unduhan, Caps Lock, bahasa keyboard, internet, dan pengingat; serta HUD volume dan kecerahan (ikon di kiri,
@@ -11,12 +12,17 @@ export interface Level { kind: 'volume' | 'brightness'; value: number; muted?: b
 /** Pengingat besar: notch membuka sendiri, berbunyi, dan menawarkan satu tombol aksi (seperti `.alert` di Mac). */
 export interface Alert { id: number; title: string; detail: string; icon: IconName; action?: { label: string; run: () => void }; page?: string }
 
+/** Pil konfirmasi kecil di panel yang terbuka (satu baris, tanpa kartu besar); `file` memunculkan tombol Show. */
+export interface Pill { id: number; text: string; ok: boolean; file?: string }
+
 export interface Opts { icon?: IconName; tint?: string; value?: string; seconds?: number; toast?: boolean }
 
 class Newsroom {
   current = $state<News | null>(null);
   level = $state<Level | null>(null);
   alert = $state<Alert | null>(null);
+  pill = $state<Pill | null>(null);
+  private pillTimer = 0;
   private n = 0;
   private alertTimer = 0;
   private timer = 0;
@@ -41,6 +47,14 @@ class Newsroom {
     void cmd('play_chime', { soft: !!o.soft });
     clearTimeout(this.alertTimer);
     this.alertTimer = window.setTimeout(() => this.clearAlert(), 7000);
+  }
+
+  /** Konfirmasi singkat ("Saved", "Text copied") selama `ui.noticeSeconds`; gagal tampil sedikit lebih lama. */
+  confirm(text: string, o: { ok?: boolean; file?: string } = {}) {
+    const ok = o.ok ?? true;
+    this.pill = { id: ++this.n, text, ok, file: o.file };
+    clearTimeout(this.pillTimer);
+    this.pillTimer = window.setTimeout(() => (this.pill = null), (ok ? ui.noticeSeconds : ui.noticeSeconds + 1.5) * 1000);
   }
 
   clearAlert() {

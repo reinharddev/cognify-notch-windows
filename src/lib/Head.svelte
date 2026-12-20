@@ -2,6 +2,8 @@
   import { face } from './face.svelte';
   import { gaze } from './gaze.svelte';
   import { vibe, NOTE_LIFE } from './vibe.svelte';
+  import { skins } from './skins.svelte';
+  import { xmasActive } from './mimik';
 
   // Kepala bulat untuk mode pill (mengambang), bergaya Mimik/bbot: kepala bulat sempurna dengan cincin tipis, mata bulat
   // besar, dan mulut. Mata dan mulut menempel pada permukaan kepala yang berbentuk bola, dan bola itu diputar mengikuti
@@ -33,6 +35,8 @@
   const mouthLine = $derived(`M${-mw} ${-mc * 0.3}Q0 ${mc * 0.7} ${mw} ${-mc * 0.3}`);
   const mouthBody = $derived(`${mouthLine}Q0 ${mc * 0.7 + mo * 2} ${-mw} ${-mc * 0.3}Z`);
   const lt = $derived(face.blinkPhase === 'close' ? 'transform .11s ease-in' : face.blinkPhase === 'open' ? 'transform .26s ease-out' : undefined);
+  // Dekorasi Natal: topi rendah supaya muat di dalam bingkai tanpa mengecilkan kepala (sama dengan FaceHead.swift).
+  const xmas = $derived(xmasActive(skins.mimik.xmas));
   const uid = Math.random().toString(36).slice(2, 7);
   const spiral = (() => {
     let d = 'M0 0';
@@ -42,6 +46,7 @@
 </script>
 
 <svg class="head" viewBox="-50 -50 100 100" aria-hidden="true">
+ <g class="xm-wrap">
   <defs>
     <clipPath id="eye{uid}"><circle r={EYE_R + 0.6} /></clipPath>
     <clipPath id="face{uid}"><circle r={R} /></clipPath>
@@ -80,6 +85,15 @@
     {/if}
   </g>
   <circle class="ring" r={R - 0.9} />
+  {#if xmas}
+    <!-- Topi Santa; sama dengan Skins/mimik/face.js. -->
+    <g transform="translate(-3 -43) rotate(-9)">
+      <path d="M-19 -2C-19 -20 -6 -31 9 -29C21 -27 28 -17 30 -8C24 -17 15 -15 19 -2Z" fill="#d62839" />
+      <path d="M-19 -2C-18 -12 -12 -20 -4 -24C-9 -14 -9 -8 -8 -2Z" fill="#ef4b5b" opacity="0.55" />
+      <circle cx="30" cy="-7" r="5.6" fill="#fff" />
+      <rect x="-26" y="-5" width="52" height="10" rx="5" fill="#fff" />
+    </g>
+  {/if}
 
   {#each vibe.notes as n (n.t0)}
     {@const age = (vibe.now - n.t0) / NOTE_LIFE}
@@ -95,6 +109,7 @@
     <path class="spark" d="M-36 -40L-34 -34L-28 -32L-34 -30L-36 -24L-38 -30L-44 -32L-38 -34Z" />
     <path class="spark" d="M36 -40L38 -34L44 -32L38 -30L36 -24L34 -30L28 -32L34 -34Z" style="animation-delay: .4s" />
   {/if}
+ </g>
 </svg>
 
 <style>

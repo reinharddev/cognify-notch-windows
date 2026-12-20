@@ -96,7 +96,8 @@ class Notch {
         });
       });
     });
-    onLyricHover((over) => (this.lyricHidden = over));
+    // Baris lirik tidak lagi menghilang saat kursor di atasnya (sama dengan Mac).
+    onLyricHover(() => { this.lyricHidden = false; });
     // Area sentuh mengikuti bentuk yang sedang dituju.
     $effect.root(() => {
       $effect(() => ticker.setActive(this.open || this.lives.length > 0 || (this.wings && features.lyrics && features.lyricsWing)));

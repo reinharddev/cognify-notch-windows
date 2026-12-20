@@ -39,7 +39,7 @@
   .well:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .panel { position: fixed; inset: auto; margin: 0; width: 220px; box-sizing: border-box; padding: 10px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 16px; background: #1e1e1e; color: #fff; }
   .panel:popover-open { display: flex; flex-direction: column; gap: 10px; }
-  .show { height: 28px; border-radius: 12px; }
+  .show { height: 28px; border-radius: 6px; }
   .track { -webkit-appearance: none; appearance: none; width: 100%; height: 10px; margin: 0; border-radius: 99px; cursor: pointer; }
   .track::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .4); }
   .hue { background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }

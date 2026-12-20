@@ -1,7 +1,8 @@
 import { load, save } from './store.svelte';
-import { cmd, on } from './bridge';
+import { cmd, cmdTry, on } from './bridge';
 import { features } from './system.svelte';
 import type { ClipItem } from './system.svelte';
+import { news } from './news.svelte';
 
 const uid = () => crypto.randomUUID();
 
@@ -38,6 +39,19 @@ export const clipboard = new Clipboard();
 // ---------- Tray: tempat parkir file ----------
 // Yang disimpan hanya letak file aslinya, bukan salinan, jadi file tetap di tempat asal.
 export interface TrayItem { id: string; path: string; name: string }
+export type FileAction = 'compress' | 'jpg' | 'merge' | 'text';
+const EXT = (name: string) => name.split('.').pop()?.toLowerCase() ?? '';
+const IMAGE = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'tiff', 'tif', 'webp', 'heic', 'heif'];
+export const isImage = (name: string) => IMAGE.includes(EXT(name));
+export const isPdf = (name: string) => EXT(name) === 'pdf';
+/** Aksi cepat yang cocok untuk satu file (sama dengan Mac). Gabung PDF muncul bila ada 2 PDF atau lebih di rak. */
+export function actionsFor(name: string, pdfCount: number): FileAction[] {
+  if (isPdf(name)) return [...(pdfCount >= 2 ? ['merge' as const] : []), 'text'];
+  if (!isImage(name)) return [];
+  const ext = EXT(name);
+  return ['compress', ...(ext === 'jpg' || ext === 'jpeg' ? [] : ['jpg' as const]), 'text'];
+}
+interface ActionResult { output: string | null; message: string; text: string | null }
 
 class Tray {
   items = $state<TrayItem[]>(load<TrayItem[]>('tray', []));
@@ -59,6 +73,27 @@ class Tray {
   clear() { this.items = []; this.persist(); }
   open(i: TrayItem) { void cmd('open_target', { target: i.path }); }
   reveal(i: TrayItem) { void cmd('reveal', { path: i.path }); }
+  get pdfCount() { return this.items.filter((i) => isPdf(i.name)).length; }
+  busy = $state(false);
+  /** Jalankan aksi cepat. Hasil (file baru) masuk ke rak; teks disalin ke clipboard. File asli tidak diubah. */
+  async run(action: FileAction, i: TrayItem) {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      // Urutan gabung = urutan ditambahkan (yang paling lama dulu); rak menyimpan yang terbaru di depan.
+      const pdfs = this.items.filter((t) => isPdf(t.name)).reverse().map((t) => t.path);
+      const base = action === 'merge' ? pdfs[0] : i.path;
+      const res = await cmdTry<ActionResult>('file_action', { action, path: base, paths: pdfs });
+      if (!res.ok) return news.confirm(res.error, { ok: false });
+      const r = res.value;
+      if (!r) return;
+      if (r.text) await cmd('clip_set_text', { text: r.text });
+      if (r.output) this.add([r.output]);
+      news.confirm(r.message, { file: r.output ?? undefined });
+    } finally {
+      this.busy = false;
+    }
+  }
 }
 export const tray = new Tray();
 

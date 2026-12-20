@@ -4,12 +4,22 @@
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; -webkit-user-select: none; }
   /* Wajah hanya 68% jendela: boing (±24%) dan bounce (naik 14%) butuh ruang agar tidak terpotong tepi jendela. */
   #bot { position: absolute; left: 16%; top: 16%; width: 68vmin; height: 68vmin; --face-skin: #000; --face-ink: #e9ebec; --face-ring: #34363a; cursor: default; }
+  /* Natal: wajah sedikit lebih kecil dan turun supaya topi tinggi dan ujung syal tidak terpotong tepi jendela. */
+  #bot.xm { left: 22%; top: 28%; width: 56vmin; height: 56vmin; }
 </style>
 <div id="bot"></div>
 <script type="module">
   import { createFace } from './face.js'
   const host = document.getElementById('bot')
-  const face = createFace(host, { expression: 'idle', mouth: false })
+  // Dekorasi Natal: 'auto' menyala sepanjang Desember (tanggal lokal, tanpa jaringan); 'on' dan 'off' dari Pengaturan.
+  const xmasOn = (mode) => {
+    if (mode === 'on') return true
+    if (mode === 'off') return false
+    const d = new Date()
+    return d.getMonth() === 11
+  }
+  host.classList.toggle('xm', xmasOn('auto'))
+  const face = createFace(host, { expression: 'idle', mouth: false, xmas: xmasOn('auto') })
   host.addEventListener('click', () => face.react('boing'))
 
   // Suasana dari data Cognify Notch. Aturannya sengaja sederhana; ubah sesuka hati.
@@ -34,8 +44,9 @@
       face.update({
         type: c.type || 'round', skin: c.skin || '#000000', ink: c.ink || '#e9ebec', ring: c.ring || '#34363a',
         mouth: !!c.mouth, pupils: !!c.pupils, follow: c.follow !== false, blink: c.blink !== false, wander: c.wander !== false,
-        gloss: !!c.gloss, rim: !!c.rim, glow: !!c.glow, scan: !!c.scan, hue: !!c.hue,
+        gloss: !!c.gloss, rim: !!c.rim, glow: !!c.glow, scan: !!c.scan, hue: !!c.hue, xmas: xmasOn(c.xmas),
       })
+      host.classList.toggle('xm', xmasOn(c.xmas))
       fixedMood = c.mood && c.mood !== 'auto' ? c.mood : null
       last = ''
     }

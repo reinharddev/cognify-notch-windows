@@ -49,6 +49,8 @@ class Ui {
   /** Jeda sebelum terbuka dan sebelum menutup (milidetik). */
   hoverDelay = $state(load('ui.hoverDelay', 90));
   closeDelay = $state(load('ui.closeDelay', 350));
+  /** Berapa detik pesan konfirmasi (pil kecil) tampil. */
+  noticeSeconds = $state(load('ui.noticeSeconds', 2));
   /** Ukuran panel terbuka: 0,7 sampai 1,5 (1 = normal). Nilai lama 1,12 = "Besar" tetap sah. */
   scale = $state(clampScale(load('ui.scale', 1)));
   /** Kelengkungan sudut bawah panel terbuka (px, sebelum diskalakan). */
@@ -128,7 +130,7 @@ class Ui {
 
   persist() {
     save('ui.closedWidth', this.closedWidth); save('ui.closedHeight', this.closedHeight); save('ui.eyesMode', this.eyesMode); save('ui.openOnClick', this.openOnClick);
-    save('ui.hoverDelay', this.hoverDelay); save('ui.closeDelay', this.closeDelay); save('ui.scale', this.scale); save('ui.roundness', this.roundness); save('ui.equalizerColor', this.equalizerColor); save('ui.accentColor', this.accentColor); save('ui.lyricAuto', this.lyricAuto); save('ui.equalizerAuto', this.equalizerAuto); save('ui.lyricActive', this.lyricActive); save('ui.lyricIdle', this.lyricIdle);
+    save('ui.hoverDelay', this.hoverDelay); save('ui.closeDelay', this.closeDelay); save('ui.noticeSeconds', this.noticeSeconds); save('ui.scale', this.scale); save('ui.roundness', this.roundness); save('ui.equalizerColor', this.equalizerColor); save('ui.accentColor', this.accentColor); save('ui.lyricAuto', this.lyricAuto); save('ui.equalizerAuto', this.equalizerAuto); save('ui.lyricActive', this.lyricActive); save('ui.lyricIdle', this.lyricIdle);
     save('ui.display', this.display); save('ui.tabOrder', this.tabOrder);
     save('ui.bgMode', this.bgMode); save('ui.bgColor', this.bgColor); save('ui.bgColor2', this.bgColor2); save('ui.bgAngle', this.bgAngle); save('ui.bgImage', this.bgImage); save('ui.bgDim', this.bgDim); save('ui.bgBlur', this.bgBlur); save('ui.bgPosX', this.bgPosX); save('ui.bgPosY', this.bgPosY); save('ui.bgZoom', this.bgZoom); save('ui.bgAspect', this.bgAspect); save('ui.bgSettings', this.bgSettings); save('ui.idleThemed', this.idleThemed);
     save('ui.style', this.style); save('ui.face', this.face); save('ui.startTab', this.startTab); save('ui.lyricsBelow', this.lyricsBelow); save('ui.pillX', this.pillX); save('ui.pillY', this.pillY); save('ui.pillWidth', this.pillWidth); save('ui.autoHide', this.autoHide);
@@ -142,6 +144,7 @@ class Ui {
     this.openOnClick = load('ui.openOnClick', true);
     this.hoverDelay = load('ui.hoverDelay', 90);
     this.closeDelay = load('ui.closeDelay', 350);
+    this.noticeSeconds = load('ui.noticeSeconds', 2);
     this.scale = clampScale(load('ui.scale', 1));
     this.roundness = Number(load('ui.roundness', 30));
     this.equalizerColor = String(load('ui.equalizerColor', ''));

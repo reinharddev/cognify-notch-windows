@@ -76,30 +76,30 @@ function blob(t) {
 
 // eye: [half width, half height, corner], sp/ey: eye spacing / y, my: mouth y, mS: mouth scale, rot: eye slant
 export const types = {
-  round: { shape: 'M-46 0a46 46 0 1 0 92 0a46 46 0 1 0-92 0Z', eye: [12, 12, 12], sp: 19, ey: 4, my: 24, mS: 1, rot: 0 },
+  round: { shape: 'M-46 0a46 46 0 1 0 92 0a46 46 0 1 0-92 0Z', eye: [12, 12, 12], sp: 19, ey: 4, my: 24, mS: 1, rot: 0, hat: -43, scarf: 32 },
   robot: {
     shape: 'M-28 -38H28Q42 -38 42 -24V26Q42 40 28 40H-28Q-42 40 -42 26V-24Q-42 -38 -28 -38Z',
-    eye: [11, 9, 3.5], sp: 19, ey: 2, my: 26, mS: 0.9, rot: 0,
+    eye: [11, 9, 3.5], sp: 19, ey: 2, my: 26, mS: 0.9, rot: 0, hat: -37, scarf: 31,
     back: `<rect x="-48" y="-8" width="7" height="18" rx="2.5" ${st('ring')}/><rect x="41" y="-8" width="7" height="18" rx="2.5" ${st('ring')}/><path d="M0 -38V-44" ${sk('ring', 2.5)}/><circle cy="-46" r="3.6" ${st('ink')}/>`,
   },
   cat: {
     shape: 'M-40 -8L-38 -42L-14 -32Q0 -35 14 -32L38 -42L40 -8Q42 40 0 42Q-42 40 -40 -8Z',
-    eye: [8, 11, 8], sp: 18, ey: 6, my: 25, mS: 0.8, rot: 0,
+    eye: [8, 11, 8], sp: 18, ey: 6, my: 25, mS: 0.8, rot: 0, hat: -34, scarf: 31,
     inner: `<path d="M-3 16h6l-3 4z" ${st('ink')}/>`,
     front: `<path d="M-35 -36L-23 -30L-34 -20ZM35 -36L23 -30L34 -20Z" style="fill:var(--face-ring,#34363a)"/><path d="M-31 20L-47 17M-31 26L-47 28M31 20L47 17M31 26L47 28" ${sk('ink', 1.5)} opacity=".5"/>`,
   },
   ghost: {
     shape: 'M-40 40V0Q-40 -44 0 -44Q40 -44 40 0V40Q33 48 26.7 40T13.3 40T0 40T-13.3 40T-26.7 40Q-33 48 -40 40Z',
-    eye: [8, 11, 8], sp: 17, ey: -4, my: 19, mS: 0.8, rot: 0,
+    eye: [8, 11, 8], sp: 17, ey: -4, my: 19, mS: 0.8, rot: 0, hat: -41, scarf: 28,
   },
-  blob: { shape: blob, eye: [11, 11, 11], sp: 18, ey: 2, my: 23, mS: 1, rot: 0 },
+  blob: { shape: blob, eye: [11, 11, 11], sp: 18, ey: 2, my: 23, mS: 1, rot: 0, hat: -40, scarf: 31 },
   alien: {
     shape: 'M0 -46C30 -46 42 -20 40 4C38 30 18 46 0 46C-18 46 -38 30 -40 4C-42 -20 -30 -46 0 -46Z',
-    eye: [13, 8, 8], sp: 19, ey: 6, my: 31, mS: 0.6, rot: 24,
+    eye: [13, 8, 8], sp: 19, ey: 6, my: 31, mS: 0.6, rot: 24, hat: -44, scarf: 38,
   },
   bear: {
     shape: 'M-42 0a42 42 0 1 0 84 0a42 42 0 1 0-84 0Z',
-    eye: [8, 8, 8], sp: 17, ey: 4, my: 25, mS: 0.85, rot: 0,
+    eye: [8, 8, 8], sp: 17, ey: 4, my: 25, mS: 0.85, rot: 0, hat: -40, scarf: 31,
     back: `<circle cx="-30" cy="-32" r="13" stroke-width="2.5" style="fill:var(--face-skin,#000);stroke:var(--face-ring,#34363a)"/><circle cx="30" cy="-32" r="13" stroke-width="2.5" style="fill:var(--face-skin,#000);stroke:var(--face-ring,#34363a)"/><circle cx="-30" cy="-32" r="6" style="fill:var(--face-ring,#34363a)"/><circle cx="30" cy="-32" r="6" style="fill:var(--face-ring,#34363a)"/>`,
     inner: `<ellipse cy="19" rx="15" ry="11" ${st('ink')} opacity=".13"/><ellipse cy="13" rx="4.5" ry="3.2" ${st('ink')}/>`,
   },
@@ -146,6 +146,10 @@ const CSS = `
 .mm.mm-glow{filter:drop-shadow(0 0 5px var(--face-ink,#fff))}
 .mm.mm-hue{animation:mm-hue 8s linear infinite}
 .mm.mm-hue.mm-glow{animation-name:mm-hue-glow}
+/* Dekorasi Natal (opsi xmas): Skin Mimik jadi manusia salju. Tampil bila kelas mm-xmas menyala. */
+.mm.mm-xmas{--face-skin:#f3f8ff;--face-ink:#1b2430;--face-ring:#9fb4cf}
+.mm .mm-xm{display:none}
+.mm.mm-xmas .mm-xm{display:inline}
 @keyframes mm-hue{to{filter:hue-rotate(360deg)}}
 @keyframes mm-hue-glow{from{filter:drop-shadow(0 0 5px var(--face-ink,#fff)) hue-rotate(0)}to{filter:drop-shadow(0 0 5px var(--face-ink,#fff)) hue-rotate(360deg)}}
 `
@@ -335,6 +339,27 @@ class Face {
     el('rect', { x: -50, y: -50, width: 100, height: 100, fill: `url(#${p}s)` }, sl)
     this.ringP = el('path', { fill: 'none', 'stroke-width': 2.5, style: 'stroke:var(--face-ring,#34363a)' }, head)
     if (T.front) el('g', {}, head).innerHTML = T.front
+    // Manusia salju (opsi xmas): kepala putih (warna lewat CSS .mm-xmas), hidung wortel, syal, topi tinggi. Ikut mengangguk bersama kepala.
+    // Syal di bawah mata dan mulut (disisipkan sebelum kelompok fitur) supaya tidak menutupi mulut.
+    const scarf = el('g', { class: 'mm-xm' }, head)
+    head.insertBefore(scarf, fx)
+    const sc = el('g', { 'clip-path': `url(#${p}h)` }, scarf)
+    const sy = T.scarf ?? 31
+    el('rect', { x: -50, y: sy, width: 100, height: 11, fill: '#d62839' }, sc)
+    for (let x = -46; x < 50; x += 13) el('path', { d: `M${x} ${sy}L${x + 6} ${sy + 11}`, stroke: '#fff', 'stroke-width': 2.6, opacity: 0.85 }, sc)
+    const tail = el('g', { transform: `translate(20 ${sy + 8}) rotate(-14)` }, scarf)
+    el('rect', { x: 0, y: 0, width: 11, height: 21, rx: 3.5, fill: '#d62839' }, tail)
+    el('path', { d: 'M2 14H9M2 18H9', stroke: '#fff', 'stroke-width': 2, opacity: 0.85 }, tail)
+    // Hidung wortel: ikut menoleh seperti mulut (lihat update).
+    const ny = T.ey + 5
+    this.noseY = ny
+    this.nose = el('g', { class: 'mm-xm' }, head)
+    el('path', { d: `M-5 ${ny}Q0 ${ny - 2} 5 ${ny}L2.5 ${ny + 14}Q0 ${ny + 16} -1 ${ny + 13}Z`, fill: '#ff8a1f', stroke: '#c85d0c', 'stroke-width': 1, 'stroke-linejoin': 'round' }, this.nose)
+    const man = el('g', { class: 'mm-xm' }, head)
+    const g = el('g', { transform: `translate(-2 ${T.hat ?? -43}) rotate(-7)` }, man)
+    el('rect', { x: -15, y: -26, width: 30, height: 24, rx: 3, fill: '#1c1c22' }, g)
+    el('rect', { x: -15, y: -11, width: 30, height: 5.5, fill: '#d62839' }, g)
+    el('rect', { x: -26, y: -5, width: 52, height: 9, rx: 4.5, fill: '#1c1c22' }, g)
     this.setShape(typeof T.shape === 'function' ? T.shape(0) : T.shape)
     this.host.appendChild(svg)
   }
@@ -351,7 +376,7 @@ class Face {
       if (o[k]) this.host.style.setProperty('--face-' + v, o[k])
     }
     const c = this.svg.classList
-    for (const k of ['gloss', 'rim', 'glow', 'scan', 'hue']) c.toggle('mm-' + k, !!o[k])
+    for (const k of ['gloss', 'rim', 'glow', 'scan', 'hue', 'xmas']) c.toggle('mm-' + k, !!o[k])
     if (opts.expression || typeChanged) this.tgt = resolve(o.expression, this.T)
   }
 
@@ -542,6 +567,9 @@ class Face {
     attr(this.mouth, 'd', d)
     const MP = project(0, cy, cosYaw, sinYaw, cosPit, sinPit)
     attr(this.mouth, 'transform', `${turnOf(MP)} translate(0 ${(-cy).toFixed(2)})`)
+    // Hidung menonjol ke depan, jadi bergeser sedikit lebih jauh dari mulut saat menoleh.
+    const NP = project(0, this.noseY, cosYaw, sinYaw, cosPit, sinPit)
+    attr(this.nose, 'transform', `translate(${(gn.x * 2.2).toFixed(2)} ${(gn.y * 1.6).toFixed(2)}) ${turnOf(NP)} translate(0 ${(-this.noseY).toFixed(2)})`)
     this.mouth.style.opacity = this.mop
     this.mouth.style.fillOpacity = clamp(mo / 2, 0, 1)
 

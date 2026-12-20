@@ -6,6 +6,7 @@
 //! Semua yang bicara langsung dengan Windows ada di `winsys`; file ini hanya menyambungkannya
 //! ke antarmuka lewat perintah dan peristiwa.
 
+mod fileactions;
 mod link;
 mod skins;
 mod taskdock;
@@ -272,6 +273,14 @@ fn reveal(path: String) {
 #[tauri::command]
 fn existing_paths(paths: Vec<String>) -> Vec<String> {
     paths.into_iter().filter(|p| Path::new(p).exists()).collect()
+}
+
+/// Aksi cepat file di Tray (compress, jpg, merge, text). Berjalan di thread terpisah supaya notch tetap lancar.
+#[tauri::command]
+async fn file_action(action: String, path: String, paths: Vec<String>) -> Result<fileactions::ActionResult, String> {
+    tauri::async_runtime::spawn_blocking(move || fileactions::run(&action, &path, &paths))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -837,6 +846,7 @@ pub fn run() {
         .manage(taskdock::TaskDock::default())
         .manage(updater::Pending::default())
         .invoke_handler(tauri::generate_handler![
+            file_action,
             tools::tools_options,
             tools::set_keep_awake,
             tools::mic_muted,
