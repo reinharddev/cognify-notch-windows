@@ -20,7 +20,7 @@ jobs:
   windows:
     runs-on: windows-latest
     permissions:
-      contents: read
+      contents: write
     env:
       PUBLIC_REPO: reinharddev/cognify-notch-windows
     steps:
@@ -50,7 +50,7 @@ jobs:
         if: ${{ inputs.publish }}
         shell: pwsh
         continue-on-error: true
-        run: vpk download github --repoUrl "https://github.com/$env:PUBLIC_REPO" --token "${{ secrets.RELEASE_TOKEN }}"
+        run: vpk download github --repoUrl "https://github.com/$env:PUBLIC_REPO" --token "${{ secrets.RELEASE_TOKEN || github.token }}"
       - name: Bangun installer
         shell: pwsh
         run: |
@@ -67,10 +67,9 @@ jobs:
         if: ${{ inputs.publish }}
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
           TAG: ${{ inputs.tag }}
         run: |
-          if [ -z "$GH_TOKEN" ]; then echo "Secret RELEASE_TOKEN belum diisi."; exit 1; fi
           if ! gh release view "$TAG" --repo "$PUBLIC_REPO" >/dev/null 2>&1; then
             gh release create "$TAG" --repo "$PUBLIC_REPO" --title "Cognify Notch $TAG" --notes "Installer Windows. / Windows installer."
           fi
